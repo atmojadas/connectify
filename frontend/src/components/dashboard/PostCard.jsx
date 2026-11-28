@@ -18,6 +18,9 @@ function PostCard({ post, onPostUpdated, onPostDeleted }) {
     const [commentsLoading, setCommentsLoading] = useState(false)
     const [commentSubmitting, setCommentSubmitting] = useState(false)
     const [commentsError, setCommentsError] = useState('')
+    const [editingCommentId, setEditingCommentId] = useState(null)
+    const [editedCommentContent, setEditedCommentContent] = useState('')
+    const [commentActionLoading, setCommentActionLoading] = useState(false)
     const [likeCount, setLikeCount] = useState(0)
     const [likedByUser, setLikedByUser] = useState(false)
     const [likesLoading, setLikesLoading] = useState(true)
@@ -180,7 +183,49 @@ async function handleToggleLike() {
             setCommentSubmitting(false)
         }
     }
+// DELETE COMMENT
+async function handleDeleteComment(commentId) {
 
+    const confirmed = window.confirm(
+        'Are you sure you want to delete this comment?'
+    )
+
+    if (!confirmed) return
+
+    if (!token) {
+        setCommentsError('Please log in to delete a comment')
+        return
+    }
+
+    setCommentActionLoading(true)
+    setCommentsError('')
+
+    try {
+        const response = await apiFetch(
+            `http://127.0.0.1:5000/api/comments/${commentId}`,
+            {
+                method: 'DELETE'
+            }
+        )
+
+        const data = await response.json()
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Unable to delete comment')
+        }
+
+        setComments((previousComments) =>
+            previousComments.filter(
+                (comment) => comment.id !== commentId
+            )
+        )
+
+    } catch (error) {
+        setCommentsError(error.message)
+    } finally {
+        setCommentActionLoading(false)
+    }
+}
     // CHECK POST OWNERSHIP
     const isOwner = user && Number(user.id) === Number(post.user_id)
 
@@ -224,6 +269,57 @@ async function handleToggleLike() {
             setLoading(false)
         }
     }
+    // UPDATE COMMENT
+async function handleUpdateComment(commentId) {
+
+    if (!editedCommentContent.trim()) {
+        setCommentsError('Comment cannot be empty')
+        return
+    }
+
+    if (!token) {
+        setCommentsError('Please log in to edit a comment')
+        return
+    }
+
+    setCommentActionLoading(true)
+    setCommentsError('')
+
+    try {
+        const response = await apiFetch(
+            `http://127.0.0.1:5000/api/comments/${commentId}`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    content: editedCommentContent
+                })
+            }
+        )
+
+        const data = await response.json()
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Unable to update comment')
+        }
+
+        setComments((previousComments) =>
+            previousComments.map((comment) =>
+                comment.id === commentId ? data.comment : comment
+            )
+        )
+
+        setEditingCommentId(null)
+        setEditedCommentContent('')
+
+    } catch (error) {
+        setCommentsError(error.message)
+    } finally {
+        setCommentActionLoading(false)
+    }
+}
 
     // DELETE POST
     async function handleDelete() {
@@ -393,18 +489,81 @@ async function handleToggleLike() {
                     <div className="comments-list">
 
                         {comments.map((comment) => (
-                            <div
-                                className="comment-item"
-                                key={comment.id}
-                            >
+                           <div className="comment-item" key={comment.id}>
 
-                                <strong>{comment.username}</strong>
+    <strong>{comment.username}</strong>
 
-                                <p>{comment.content}</p>
+    {editingCommentId === comment.id ? (
 
-                                <small>{comment.created_at}</small>
+        <div className="comment-edit-form">
 
-                            </div>
+            <textarea
+                value={editedCommentContent}
+                onChange={(event) =>
+                    setEditedCommentContent(event.target.value)
+                }
+                rows="2"
+            />
+
+            <button
+                type="button"
+                onClick={() => handleUpdateComment(comment.id)}
+                disabled={commentActionLoading}
+            >
+                {commentActionLoading ? 'Saving...' : 'Save'}
+            </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setEditingCommentId(null)
+                    setEditedCommentContent('')
+                    setCommentsError('')
+                }}
+                disabled={commentActionLoading}
+            >
+                Cancel
+            </button>
+
+        </div>
+
+    ) : (
+
+        <p>{comment.content}</p>
+
+    )}
+
+    <small>{comment.created_at}</small>
+
+    {user && Number(user.id) === Number(comment.user_id) &&
+        editingCommentId !== comment.id && (
+
+            <div className="comment-owner-actions">
+
+                <button
+                    type="button"
+                    onClick={() => {
+                        setEditingCommentId(comment.id)
+                        setEditedCommentContent(comment.content)
+                        setCommentsError('')
+                    }}
+                    disabled={commentActionLoading}
+                >
+                    Edit
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handleDeleteComment(comment.id)}
+                    disabled={commentActionLoading}
+                >
+                    Delete
+                </button>
+
+            </div>
+        )}
+
+</div>
                         ))}
 
                     </div>

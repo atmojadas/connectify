@@ -100,3 +100,101 @@ def create_comment(post_id):
             "status": "error",
             "message": "Unable to create comment"
         }), 500
+
+
+# UPDATE A COMMENT
+@comments_bp.route("/comments/<int:comment_id>", methods=["PUT"])
+@jwt_required()
+def update_comment(comment_id):
+
+    user_id = int(get_jwt_identity())
+
+    comment = db.session.get(Comment, comment_id)
+
+    if not comment:
+        return jsonify({
+            "status": "error",
+            "message": "Comment not found"
+        }), 404
+
+    # Check comment ownership
+    if comment.user_id != user_id:
+        return jsonify({
+            "status": "error",
+            "message": "You cannot edit someone else's comment"
+        }), 403
+
+    data = request.get_json(silent=True) or {}
+
+    content = data.get("content", "")
+
+    if not isinstance(content, str) or not content.strip():
+        return jsonify({
+            "status": "error",
+            "message": "Comment cannot be empty"
+        }), 400
+
+    comment.content = content.strip()
+
+    try:
+        db.session.commit()
+
+        return jsonify({
+            "status": "success",
+            "message": "Comment updated successfully!",
+            "comment": {
+                "id": comment.id,
+                "user_id": comment.user_id,
+                "post_id": comment.post_id,
+                "username": comment.author.username,
+                "content": comment.content,
+                "created_at": comment.created_at.isoformat()
+            }
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to update comment"
+        }), 500
+
+        # DELETE A COMMENT
+@comments_bp.route("/comments/<int:comment_id>", methods=["DELETE"])
+@jwt_required()
+def delete_comment(comment_id):
+
+    user_id = int(get_jwt_identity())
+
+    comment = db.session.get(Comment, comment_id)
+
+    if not comment:
+        return jsonify({
+            "status": "error",
+            "message": "Comment not found"
+        }), 404
+
+    # Check comment ownership
+    if comment.user_id != user_id:
+        return jsonify({
+            "status": "error",
+            "message": "You cannot delete someone else's comment"
+        }), 403
+
+    try:
+        db.session.delete(comment)
+        db.session.commit()
+
+        return jsonify({
+            "status": "success",
+            "message": "Comment deleted successfully!"
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to delete comment"
+        }), 500

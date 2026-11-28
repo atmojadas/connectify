@@ -986,3 +986,96 @@
     cursor: not-allowed;
     transform: none;
 }
+
+
+/* ============================= */
+/* COMMENT EDIT AND DELETE */
+/* ============================= */
+
+.comment-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.comment-edit-form textarea {
+    width: 100%;
+    min-height: 75px;
+    padding: 12px;
+    resize: vertical;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.comment-edit-form textarea:focus {
+    border-color: var(--accent);
+}
+
+.comment-edit-form button,
+.comment-owner-actions button {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.comment-edit-form button:first-of-type {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}
+
+.comment-edit-form button:first-of-type:hover {
+    background: var(--accent-hover);
+}
+
+.comment-edit-form button:last-of-type {
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+.comment-edit-form button:last-of-type:hover {
+    border-color: var(--accent);
+}
+
+.comment-owner-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.comment-owner-actions button:first-child {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.comment-owner-actions button:last-child {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.comment-owner-actions button:hover {
+    transform: translateY(-1px);
+}
+
+.comment-edit-form button:disabled,
+.comment-owner-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
