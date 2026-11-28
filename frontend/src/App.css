@@ -1232,3 +1232,70 @@
     color: var(--text-secondary);
     font-size: 13px;
 }
+
+/* ============================= */
+/* FOLLOW SYSTEM */
+/* ============================= */
+
+.profile-social-stats {
+    display: flex;
+    justify-content: center;
+    gap: 45px;
+    margin: 20px 0;
+}
+
+.profile-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.profile-stat strong {
+    font-size: 22px;
+    color: var(--text-primary);
+}
+
+.profile-stat span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* FOLLOW BUTTON */
+
+.profile-follow-button,
+.profile-unfollow-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.profile-follow-button {
+    background: var(--accent);
+    color: white;
+}
+
+.profile-follow-button:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.profile-unfollow-button {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+
+.profile-unfollow-button:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.profile-follow-button:disabled,
+.profile-unfollow-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

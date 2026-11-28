@@ -31,6 +31,7 @@ def create_app():
 
     # Import database models
     from app.models.like import Like
+    from app.models.follow import Follow
 
     # Import routes
     from app.routes.health import health_bp
@@ -38,6 +39,7 @@ def create_app():
     from app.routes.posts import posts_bp
     from app.routes.comments import comments_bp
     from app.routes.likes import likes_bp
+    from app.routes.follows import follows_bp
 
     # Register Health routes
     app.register_blueprint(
@@ -67,6 +69,11 @@ def create_app():
     app.register_blueprint(
         likes_bp,
         url_prefix="/api"
+    )
+    # Register Follow routes
+    app.register_blueprint(
+       follows_bp,
+       url_prefix="/api"
     )
 
     return app

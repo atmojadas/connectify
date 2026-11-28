@@ -1,9 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { useParams } from 'react-router-dom'
 
 function Profile() {
 
     const { token, user, apiFetch, updateUser } = useAuth()
+    // Get the profile user ID from the URL
+    const { userId } = useParams()
+
+// Determine whose profile is being viewed
+    const profileId = userId ? Number(userId) : user?.id
+
+// Check whether this is our own profile
+    const isOwnProfile = !userId || Number(userId) === Number(user?.id)
+    // Store the profile currently being viewed
+    const [profileUser, setProfileUser] = useState(null)
 
     const [username, setUsername] = useState(user?.username || '')
     const [email, setEmail] = useState(user?.email || '')
@@ -19,79 +30,140 @@ function Profile() {
     const [postsLoading, setPostsLoading] = useState(true)
     const [postsError, setPostsError] = useState('')
 
+    // FOLLOW SYSTEM STATE
+    const [followersCount, setFollowersCount] = useState(0)
+    const [followingCount, setFollowingCount] = useState(0)
+    const [isFollowing, setIsFollowing] = useState(false)
+    const [followLoading, setFollowLoading] = useState(false)
+    const [followError, setFollowError] = useState('')
+
     // FETCH PROFILE
-    useEffect(() => {
+    // FETCH PROFILE
+useEffect(() => {
 
-        async function fetchProfile() {
+    async function fetchProfile() {
 
-            if (!token) {
-                setLoading(false)
-                return
-            }
-
-            try {
-                const response = await apiFetch(
-                    'http://127.0.0.1:5000/api/profile'
-                )
-
-                const data = await response.json()
-
-                if (!response.ok) {
-                    throw new Error(data.message || 'Unable to load profile')
-                }
-
-                updateUser(data.user)
-
-                setUsername(data.user.username)
-                setEmail(data.user.email)
-
-            } catch (error) {
-                setError(error.message)
-            } finally {
-                setLoading(false)
-            }
+        if (!token || !profileId) {
+            setLoading(false)
+            return
         }
 
-        fetchProfile()
+        try {
+            setLoading(true)
+            setError('')
 
-    }, [token])
+            const response = await apiFetch(
+                `http://127.0.0.1:5000/api/users/${profileId}`
+            )
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to load profile'
+                )
+            }
+
+            // Store the profile being viewed
+            setProfileUser(data.user)
+
+            // Update AuthContext only for our own profile
+            if (isOwnProfile) {
+                updateUser(data.user)
+            }
+
+            setUsername(data.user.username)
+            setEmail(data.user.email)
+
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    fetchProfile()
+
+}, [token, profileId])
 
         // FETCH USER POSTS
-    useEffect(() => {
+   // FETCH POSTS OF THE VIEWED USER
+useEffect(() => {
 
-        async function fetchUserPosts() {
+    async function fetchUserPosts() {
 
-            if (!token || !user?.id) {
-                setPostsLoading(false)
-                return
-            }
-
-            try {
-                setPostsLoading(true)
-                setPostsError('')
-
-                const response = await apiFetch(
-                    `http://127.0.0.1:5000/api/users/${user.id}/posts`
-                )
-
-                const data = await response.json()
-
-                if (!response.ok) {
-                    throw new Error(data.message || 'Unable to load posts')
-                }
-
-                setPosts(data.posts)
-
-            } catch (error) {
-                setPostsError(error.message)
-            } finally {
-                setPostsLoading(false)
-            }
+        if (!token || !profileId) {
+            setPostsLoading(false)
+            return
         }
 
-        fetchUserPosts()
+        try {
+            setPostsLoading(true)
+            setPostsError('')
+            setPosts([])
 
-    }, [token, user?.id])
+            const response = await apiFetch(
+                `http://127.0.0.1:5000/api/users/${profileId}/posts`
+            )
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to load posts'
+                )
+            }
+
+            setPosts(data.posts)
+
+        } catch (error) {
+            setPostsError(error.message)
+        } finally {
+            setPostsLoading(false)
+        }
+    }
+
+    fetchUserPosts()
+
+}, [token, profileId])
+
+
+// FETCH FOLLOW STATISTICS
+useEffect(() => {
+
+    async function fetchFollowStats() {
+
+        if (!token || !profileId) {
+            return
+        }
+
+        try {
+            setFollowError('')
+
+            const response = await apiFetch(
+                `http://127.0.0.1:5000/api/users/${profileId}/follow-stats`
+            )
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to load follow statistics'
+                )
+            }
+
+            setFollowersCount(data.followers_count)
+            setFollowingCount(data.following_count)
+            setIsFollowing(data.is_following)
+
+        } catch (error) {
+            setFollowError(error.message)
+        }
+    }
+
+    fetchFollowStats()
+
+}, [token, profileId])
 
     // UPDATE PROFILE
     async function handleUpdateProfile(event) {
@@ -143,6 +215,57 @@ function Profile() {
         }
     }
 
+    // FOLLOW OR UNFOLLOW A USER
+async function handleFollowToggle() {
+
+    if (!token || !profileId || isOwnProfile) {
+        return
+    }
+
+    setFollowLoading(true)
+    setFollowError('')
+
+    try {
+
+        const response = await apiFetch(
+            `http://127.0.0.1:5000/api/users/${profileId}/follow`,
+            {
+                method: isFollowing ? 'DELETE' : 'POST'
+            }
+        )
+
+        const data = await response.json()
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || 'Unable to update follow status'
+            )
+        }
+
+        // Refresh follow statistics after the action
+        const statsResponse = await apiFetch(
+            `http://127.0.0.1:5000/api/users/${profileId}/follow-stats`
+        )
+
+        const statsData = await statsResponse.json()
+
+        if (!statsResponse.ok) {
+            throw new Error(
+                statsData.message || 'Unable to refresh follow statistics'
+            )
+        }
+
+        setFollowersCount(statsData.followers_count)
+        setFollowingCount(statsData.following_count)
+        setIsFollowing(statsData.is_following)
+
+    } catch (error) {
+        setFollowError(error.message)
+    } finally {
+        setFollowLoading(false)
+    }
+}
+
     // CANCEL EDITING
     function handleCancel() {
 
@@ -183,14 +306,61 @@ function Profile() {
                 <div className="profile-heading">
 
                     <div className="profile-avatar-large">
-                        {username.charAt(0).toUpperCase() || 'U'}
+                        {profileUser?.username?.charAt(0).toUpperCase() || 'U'}
                     </div>
 
-                    <h1>My Profile</h1>
+                    <h1>
+    {isOwnProfile
+        ? 'My Profile'
+        : profileUser?.username || 'User Profile'}
+</h1>
 
-                    <p className="auth-description">
-                        Manage your Connectify account
-                    </p>
+<p className="auth-description">
+    {isOwnProfile
+        ? 'Manage your Connectify account'
+        : 'Connect with this user on Connectify'}
+</p>
+
+{/* FOLLOWER AND FOLLOWING COUNTS */}
+
+<div className="profile-social-stats">
+
+    <div className="profile-stat">
+        <strong>{followersCount}</strong>
+        <span>Followers</span>
+    </div>
+
+    <div className="profile-stat">
+        <strong>{followingCount}</strong>
+        <span>Following</span>
+    </div>
+
+</div>
+
+{/* FOLLOW / UNFOLLOW BUTTON */}
+
+{!isOwnProfile && (
+    <button
+        type="button"
+        className={
+            isFollowing
+                ? 'profile-unfollow-button'
+                : 'profile-follow-button'
+        }
+        onClick={handleFollowToggle}
+        disabled={followLoading}
+    >
+        {followLoading
+            ? 'Please wait...'
+            : isFollowing
+                ? 'Unfollow'
+                : 'Follow'}
+    </button>
+)}
+
+{followError && (
+    <p className="post-error">{followError}</p>
+)}
 
                 </div>
 
@@ -206,32 +376,36 @@ function Profile() {
 
                     <div className="profile-details">
 
-                        <div className="form-group">
-                            <label>User ID</label>
-                            <p>{user?.id}</p>
-                        </div>
+                        {isOwnProfile && (
+    <div className="form-group">
+        <label>Email Address</label>
+        <p>{profileUser?.email}</p>
+    </div>
+)}
 
                         <div className="form-group">
                             <label>Username</label>
-                            <p>{user?.username}</p>
+                            <p>{profileUser?.username}</p>
                         </div>
 
                         <div className="form-group">
                             <label>Email Address</label>
-                            <p>{user?.email}</p>
+                            <p>{profileUser?.email}</p>
                         </div>
 
-                        <button
-                            type="button"
-                            className="profile-edit-button"
-                            onClick={() => {
-                                setIsEditing(true)
-                                setError('')
-                                setSuccess('')
-                            }}
-                        >
-                            Edit Profile
-                        </button>
+                       {isOwnProfile && (
+    <button
+        type="button"
+        className="profile-edit-button"
+        onClick={() => {
+            setIsEditing(true)
+            setError('')
+            setSuccess('')
+        }}
+    >
+        Edit Profile
+    </button>
+)}
 
                     </div>
 

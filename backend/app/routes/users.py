@@ -125,8 +125,40 @@ def get_users():
 
 
 # READ ONE USER
+# READ ONE USER
 @users_bp.route("/users/<int:user_id>", methods=["GET"])
+@jwt_required(optional=True)
 def get_user(user_id):
+
+    user = db.session.get(User, user_id)
+
+    if user is None:
+        return jsonify({
+            "status": "error",
+            "message": "User not found"
+        }), 404
+
+    # Public profile information
+    user_data = {
+        "id": user.id,
+        "username": user.username,
+        "created_at": (
+            user.created_at.isoformat()
+            if user.created_at else None
+        )
+    }
+
+    # Only return email to the account owner
+    current_user_id = get_jwt_identity()
+
+    if current_user_id is not None:
+        if int(current_user_id) == user_id:
+            user_data["email"] = user.email
+
+    return jsonify({
+        "status": "success",
+        "user": user_data
+    }), 200
 
     user = db.session.get(User, user_id)
 
