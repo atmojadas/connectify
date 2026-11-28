@@ -4,7 +4,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app import db
 from app.models.post import Post
-
+from app.models.user import User
 
 posts_bp = Blueprint("posts", __name__)
 
@@ -210,3 +210,43 @@ def delete_post(post_id):
             "status": "error",
             "message": "Unable to delete post"
         }), 500
+
+
+# GET POSTS BY USER
+@posts_bp.route("/users/<int:user_id>/posts", methods=["GET"])
+def get_user_posts(user_id):
+
+    # Check whether the user exists
+    user = db.session.get(User, user_id)
+
+    if user is None:
+        return jsonify({
+            "status": "error",
+            "message": "User not found"
+        }), 404
+
+    # Get posts belonging to this user
+    posts = Post.query.filter_by(
+        user_id=user_id
+    ).order_by(Post.created_at.desc()).all()
+
+    posts_list = []
+
+    for post in posts:
+
+        posts_list.append({
+            "id": post.id,
+            "user_id": post.user_id,
+            "username": post.author.username,
+            "content": post.content,
+            "created_at": (
+                post.created_at.isoformat()
+                if post.created_at else None
+            )
+        })
+
+    return jsonify({
+        "status": "success",
+        "user_id": user_id,
+        "posts": posts_list
+    }), 200

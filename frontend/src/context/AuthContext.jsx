@@ -67,6 +67,13 @@ export function AuthProvider({ children }) {
         setToken(accessToken)
         setUser(userData)
     }
+    // Update logged-in user information
+function updateUser(userData) {
+
+    localStorage.setItem('user', JSON.stringify(userData))
+
+    setUser(userData)
+}
 
     // Clear login information
     function logout() {
@@ -102,7 +109,7 @@ export function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider
-            value={{ token, user, login, logout, apiFetch }}
+           value={{ token, user, login, logout, apiFetch, updateUser }}
         >
             {children}
         </AuthContext.Provider>

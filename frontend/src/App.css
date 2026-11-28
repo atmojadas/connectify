@@ -1079,3 +1079,156 @@
     cursor: not-allowed;
     transform: none;
 }
+
+/* ============================= */
+/* USER PROFILE PAGE */
+/* ============================= */
+
+.profile-card {
+    max-width: 480px;
+}
+
+.profile-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.profile-heading h1 {
+    margin-top: 14px;
+}
+
+.profile-avatar-large {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.profile-details .form-group p {
+    padding: 13px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.profile-edit-button,
+.profile-form button[type="submit"] {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.profile-edit-button:hover,
+.profile-form button[type="submit"]:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.profile-form button.profile-cancel-button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.profile-form button.profile-cancel-button:hover {
+    border-color: var(--accent);
+}
+
+.profile-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.profile-success {
+    margin-bottom: 16px;
+    padding: 10px;
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.profile-page {
+    align-items: flex-start;
+    padding-top: 55px;
+}
+
+@media (max-width: 480px) {
+    .profile-card {
+        padding: 24px;
+    }
+
+    .profile-page {
+        padding: 25px 14px;
+    }
+}
+
+/* ============================= */
+/* PROFILE USER POSTS */
+/* ============================= */
+
+.profile-posts-section {
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.profile-posts-section h2 {
+    font-size: 19px;
+    margin-bottom: 18px;
+    color: var(--text-primary);
+}
+
+.profile-posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.profile-post-item {
+    padding: 15px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.profile-post-item p {
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.profile-post-item small {
+    display: block;
+    margin-top: 10px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.profile-posts-section > p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}

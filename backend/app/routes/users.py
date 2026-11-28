@@ -152,8 +152,18 @@ def get_user(user_id):
 
 
 # UPDATE USER
+# UPDATE USER
 @users_bp.route("/users/<int:user_id>", methods=["PUT"])
+@jwt_required()
 def update_user(user_id):
+
+    current_user_id = int(get_jwt_identity())
+
+    if current_user_id != user_id:
+        return jsonify({
+            "status": "error",
+            "message": "You cannot update another user's profile"
+        }), 403
 
     user = db.session.get(User, user_id)
 
@@ -260,8 +270,18 @@ def update_user(user_id):
 
 
 # DELETE USER
+# DELETE USER
 @users_bp.route("/users/<int:user_id>", methods=["DELETE"])
+@jwt_required()
 def delete_user(user_id):
+
+    current_user_id = int(get_jwt_identity())
+
+    if current_user_id != user_id:
+        return jsonify({
+            "status": "error",
+            "message": "You cannot delete another user's account"
+        }), 403
 
     user = db.session.get(User, user_id)
 
