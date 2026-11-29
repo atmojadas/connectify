@@ -1299,3 +1299,216 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* ============================= */
+/* INTERACTIVE FOLLOWER LISTS */
+/* ============================= */
+
+/* Clickable follower statistics */
+
+.profile-stat-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.profile-stat-button:hover {
+    background: var(--bg-secondary);
+}
+
+.profile-stat-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Popup background */
+
+.user-list-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.7);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+}
+
+/* Popup container */
+
+.user-list-modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 75vh;
+
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* Popup header */
+
+.user-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.user-list-header h2 {
+    color: var(--text-primary);
+    font-size: 18px;
+    margin: 0;
+}
+
+.user-list-header button {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 26px;
+    cursor: pointer;
+}
+
+/* User list */
+
+.user-list-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.user-list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 10px;
+    border-radius: 9px;
+
+    color: var(--text-primary);
+    text-decoration: none;
+
+    transition: background 0.2s ease;
+}
+
+.user-list-item:hover {
+    background: var(--bg-primary);
+}
+
+/* User avatar */
+
+.user-list-avatar {
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+
+    background: var(--accent);
+    color: white;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Username */
+
+.user-list-item span {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Empty state */
+
+.user-list-empty {
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 20px 0;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 480px) {
+
+    .user-list-overlay {
+        padding: 12px;
+    }
+
+    .user-list-modal {
+        max-width: 100%;
+        padding: 16px;
+    }
+
+}
+
+/* USER LIST PROFILE LINK */
+
+.user-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.user-list-profile-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+/* FOLLOW BUTTON */
+
+.user-list-follow-button,
+.user-list-unfollow-button {
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.user-list-follow-button {
+    background: var(--accent);
+    color: white;
+    border: none;
+}
+
+.user-list-unfollow-button {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+
+.user-list-follow-button:hover:not(:disabled),
+.user-list-unfollow-button:hover:not(:disabled) {
+    opacity: 0.8;
+}
+
+.user-list-follow-button:disabled,
+.user-list-unfollow-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
