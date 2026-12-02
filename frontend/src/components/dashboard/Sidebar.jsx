@@ -47,6 +47,11 @@ function Sidebar() {
                     My Profile
                 </NavLink>
 
+                <NavLink to="/saved" className="sidebar-link">
+                    <span>🔖</span>
+                    Saved Posts
+                </NavLink>
+
             </div>
 
             <div className="sidebar-footer">

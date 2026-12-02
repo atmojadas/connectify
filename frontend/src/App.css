@@ -1785,3 +1785,185 @@
     font-weight: 700;
     line-height: 1;
 }
+
+
+/* INFINITE SCROLL */
+
+.feed-scroll-sentinel {
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-align: center;
+}
+
+.feed-end-message {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* ============================= */
+/* POST OWNER ACTION BUTTONS */
+/* ============================= */
+
+.post-owner-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.post-owner-actions button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 13px;
+    min-width: 62px;
+
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* EDIT BUTTON */
+
+.post-owner-actions button:first-child {
+    background: rgba(139, 92, 246, 0.12);
+    color: #c4b5fd;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.post-owner-actions button:first-child:hover:not(:disabled) {
+    background: rgba(139, 92, 246, 0.25);
+    border-color: #a78bfa;
+    color: #ddd6fe;
+}
+
+/* DELETE BUTTON */
+
+.post-owner-actions button:last-child {
+    background: rgba(239, 68, 68, 0.08);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.post-owner-actions button:last-child:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: #f87171;
+    color: #fecaca;
+}
+
+/* CLICK AND DISABLED STATES */
+
+.post-owner-actions button:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.post-owner-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.post-owner-actions button:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .post-owner-actions {
+        gap: 6px;
+    }
+
+    .post-owner-actions button {
+        padding: 6px 9px;
+        min-width: 52px;
+        font-size: 11px;
+    }
+}
+
+
+/* ============================= */
+/* CONNECTIFY SAVE BUTTON */
+/* ============================= */
+
+.post-actions button.post-save-button {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 9px 15px !important;
+
+    background: rgba(139, 92, 246, 0.10) !important;
+    color: #c4b5fd !important;
+
+    border: 1px solid rgba(139, 92, 246, 0.30) !important;
+    border-radius: 9px !important;
+
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+
+    cursor: pointer;
+    box-shadow: none !important;
+
+    transition: all 0.2s ease;
+}
+
+.post-actions button.post-save-button:hover:not(:disabled) {
+    background: rgba(139, 92, 246, 0.22) !important;
+    border-color: #a78bfa !important;
+    color: #ddd6fe !important;
+    transform: translateY(-1px);
+}
+
+/* SAVED STATE */
+
+.post-actions button.post-save-button.is-saved {
+    background: rgba(236, 72, 153, 0.12) !important;
+    color: #f9a8d4 !important;
+    border-color: rgba(236, 72, 153, 0.4) !important;
+}
+
+.post-actions button.post-save-button.is-saved:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border-color: #f87171 !important;
+    color: #fca5a5 !important;
+}
+
+.post-actions button.post-save-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.post-actions button.post-save-button:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .post-actions button.post-save-button {
+        padding: 8px 11px !important;
+        font-size: 12px !important;
+    }
+}

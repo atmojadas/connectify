@@ -5,6 +5,8 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
 from app.models.post import Post
 from app.models.user import User
+from app.models.follow import Follow
+from sqlalchemy import or_
 
 posts_bp = Blueprint("posts", __name__)
 
@@ -248,5 +250,70 @@ def get_user_posts(user_id):
     return jsonify({
         "status": "success",
         "user_id": user_id,
+        "posts": posts_list
+    }), 200
+
+# GET PERSONALIZED HOME FEED
+@posts_bp.route("/feed", methods=["GET"])
+@jwt_required()
+def get_personalized_feed():
+
+    # Get logged-in user ID
+    user_id = int(get_jwt_identity())
+
+    # Get pagination parameters
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 10, type=int)
+
+    # Validate pagination values
+    page = max(1, page)
+    per_page = max(1, min(per_page, 50))
+
+    offset = (page - 1) * per_page
+
+    # Find users followed by the logged-in user
+    followed_user_ids = db.session.query(
+        Follow.followed_id
+    ).filter(
+        Follow.follower_id == user_id
+    )
+
+    # Get own posts and posts from followed users
+    posts = Post.query.filter(
+        or_(
+            Post.user_id == user_id,
+            Post.user_id.in_(followed_user_ids)
+        )
+    ).order_by(
+        Post.created_at.desc(),
+        Post.id.desc()
+    ).offset(offset).limit(per_page + 1).all()
+
+    # Check whether another page exists
+    has_more = len(posts) > per_page
+
+    # Remove the extra post used for pagination
+    posts = posts[:per_page]
+
+    posts_list = []
+
+    for post in posts:
+
+        posts_list.append({
+            "id": post.id,
+            "user_id": post.user_id,
+            "username": post.author.username,
+            "content": post.content,
+            "created_at": (
+                post.created_at.isoformat()
+                if post.created_at else None
+            )
+        })
+
+    return jsonify({
+        "status": "success",
+        "page": page,
+        "per_page": per_page,
+        "has_more": has_more,
         "posts": posts_list
     }), 200
