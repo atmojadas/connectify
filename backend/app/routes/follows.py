@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models.follow import Follow
 from app.models.user import User
+from app.models.notification import Notification
 
 
 follows_bp = Blueprint("follows", __name__)
@@ -63,7 +64,19 @@ def follow_user(user_id):
     )
 
     try:
+        # Save the follow relationship
         db.session.add(new_follow)
+
+        # Create a notification for the followed user
+        new_notification = Notification(
+            recipient_id=user_id,
+            actor_id=follower_id,
+            notification_type="follow"
+        )
+
+        db.session.add(new_notification)
+
+        # Save both changes together
         db.session.commit()
 
         return jsonify({
