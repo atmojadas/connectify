@@ -10,6 +10,7 @@ import Register from './pages/Register'
 import Profile from './pages/Profile'
 import Notifications from './pages/Notifications'
 import SavedPosts from './pages/SavedPosts'
+import Explore from './pages/Explore'
 
 import './App.css'
 
@@ -29,6 +30,7 @@ function App() {
                     <Route path="/users/:userId" element={<Profile />} />
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/saved" element={<SavedPosts />} />
+                    <Route path="/explore" element={<Explore />} />
                 </Routes>
 
             </BrowserRouter>

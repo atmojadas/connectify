@@ -317,3 +317,75 @@ def get_personalized_feed():
         "has_more": has_more,
         "posts": posts_list
     }), 200
+
+
+# SEARCH POSTS BY KEYWORD
+@posts_bp.route("/search/posts", methods=["GET"])
+def search_posts():
+
+    search_query = request.args.get("q", "").strip()
+
+    if len(search_query) > 200:
+        return jsonify({
+            "status": "error",
+            "message": "Search query is too long"
+        }), 400
+
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 20, type=int)
+
+    page = max(1, page)
+    per_page = max(1, min(per_page, 50))
+
+    if not search_query:
+        return jsonify({
+            "status": "success",
+            "posts": [],
+            "page": page,
+            "per_page": per_page,
+            "total": 0,
+            "has_more": False
+        }), 200
+
+    escaped_query = (
+        search_query
+        .replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_")
+    )
+
+    posts_query = Post.query.filter(
+        Post.content.ilike(f"%{escaped_query}%", escape="\\")
+    )
+
+    total = posts_query.count()
+
+    posts = posts_query.order_by(
+        Post.created_at.desc(),
+        Post.id.desc()
+    ).offset(
+        (page - 1) * per_page
+    ).limit(per_page).all()
+
+    posts_list = []
+
+    for post in posts:
+        posts_list.append({
+            "id": post.id,
+            "user_id": post.user_id,
+            "username": post.author.username,
+            "content": post.content,
+            "created_at": (
+                post.created_at.isoformat()
+                if post.created_at else None
+            )
+        })
+
+    return jsonify({
+        "status": "success",
+        "posts": posts_list,
+        "page": page,
+        "per_page": per_page,
+        "total": total,
+        "has_more": page * per_page < total
+    }), 200

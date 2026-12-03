@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { Link } from 'react-router-dom'
 
 function PostCard({
     post,
@@ -439,6 +440,25 @@ function PostCard({
         }
     }
 
+    // RENDER CLICKABLE HASHTAGS
+function renderContentWithHashtags(content) {
+    return content.split(/(#[a-zA-Z0-9_]+)/g).map((part, index) => {
+        if (part.startsWith('#')) {
+            return (
+                <Link
+                    key={index}
+                    to={`/explore?type=posts&q=${encodeURIComponent(part)}`}
+                    className="post-hashtag"
+                >
+                    {part}
+                </Link>
+            )
+        }
+
+        return part
+    })
+}
+
 
     // UPDATE COMMENT
     async function handleUpdateComment(commentId) {
@@ -630,7 +650,7 @@ function PostCard({
 
                 ) : (
 
-                    <p>{post.content}</p>
+                    <p>{renderContentWithHashtags(post.content)}</p>
 
                 )}
 

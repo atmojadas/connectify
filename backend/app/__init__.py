@@ -44,6 +44,7 @@ def create_app():
     from app.routes.follows import follows_bp
     from app.routes.notifications import notifications_bp
     from app.routes.saved_posts import saved_posts_bp
+    from app.routes.explore import explore_bp
     
 
     # Register Health routes
@@ -88,6 +89,12 @@ def create_app():
     # Register Saved Posts routes
     app.register_blueprint(
         saved_posts_bp,
+        url_prefix="/api"
+    )
+
+    # Register Explore routes
+    app.register_blueprint(
+        explore_bp,
         url_prefix="/api"
     )
 
