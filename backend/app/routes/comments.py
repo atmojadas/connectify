@@ -1,11 +1,10 @@
-
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app import db
 from app.models.comment import Comment
 from app.models.post import Post
-from app.models.user import User
+from app.models.notification import Notification
 
 
 comments_bp = Blueprint("comments", __name__)
@@ -61,7 +60,6 @@ def create_comment(post_id):
         }), 404
 
     data = request.get_json(silent=True) or {}
-
     content = data.get("content", "")
 
     if not isinstance(content, str) or not content.strip():
@@ -78,6 +76,18 @@ def create_comment(post_id):
 
     try:
         db.session.add(comment)
+        db.session.flush()
+
+        if post.user_id != user_id:
+            notification = Notification(
+                recipient_id=post.user_id,
+                actor_id=user_id,
+                notification_type="comment",
+                entity_type="post",
+                entity_id=post_id
+            )
+            db.session.add(notification)
+
         db.session.commit()
 
         return jsonify({
@@ -108,7 +118,6 @@ def create_comment(post_id):
 def update_comment(comment_id):
 
     user_id = int(get_jwt_identity())
-
     comment = db.session.get(Comment, comment_id)
 
     if not comment:
@@ -117,7 +126,6 @@ def update_comment(comment_id):
             "message": "Comment not found"
         }), 404
 
-    # Check comment ownership
     if comment.user_id != user_id:
         return jsonify({
             "status": "error",
@@ -125,7 +133,6 @@ def update_comment(comment_id):
         }), 403
 
     data = request.get_json(silent=True) or {}
-
     content = data.get("content", "")
 
     if not isinstance(content, str) or not content.strip():
@@ -160,13 +167,13 @@ def update_comment(comment_id):
             "message": "Unable to update comment"
         }), 500
 
-        # DELETE A COMMENT
+
+# DELETE A COMMENT
 @comments_bp.route("/comments/<int:comment_id>", methods=["DELETE"])
 @jwt_required()
 def delete_comment(comment_id):
 
     user_id = int(get_jwt_identity())
-
     comment = db.session.get(Comment, comment_id)
 
     if not comment:
@@ -175,7 +182,6 @@ def delete_comment(comment_id):
             "message": "Comment not found"
         }), 404
 
-    # Check comment ownership
     if comment.user_id != user_id:
         return jsonify({
             "status": "error",
@@ -198,3 +204,4 @@ def delete_comment(comment_id):
             "status": "error",
             "message": "Unable to delete comment"
         }), 500
+

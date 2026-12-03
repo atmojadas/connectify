@@ -17,6 +17,8 @@ function Explore() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [searched, setSearched] = useState(false)
+  const [trendingHashtags, setTrendingHashtags] = useState([])
+  const [trendingLoading, setTrendingLoading] = useState(true)
 
   // FETCH SUGGESTED USERS
   const fetchSuggestedUsers = async () => {
@@ -46,6 +48,29 @@ function Explore() {
       fetchSuggestedUsers()
     }
   }, [token])
+
+  // FETCH TRENDING HASHTAGS
+useEffect(() => {
+  const fetchTrendingHashtags = async () => {
+    try {
+      const response = await apiFetch(
+        `${API_BASE}/explore/trending-hashtags`
+      )
+
+      const data = await response.json()
+
+      if (response.ok) {
+        setTrendingHashtags(data.hashtags || [])
+      }
+    } catch (err) {
+      console.error('Could not load trending hashtags:', err)
+    } finally {
+      setTrendingLoading(false)
+    }
+  }
+
+  fetchTrendingHashtags()
+}, [])
 
   // NORMAL SEARCH
   const handleSearch = async (e) => {
@@ -184,6 +209,30 @@ function Explore() {
       </form>
 
       {error && <p className="explore-error">{error}</p>}
+
+      {/* TRENDING HASHTAGS */}
+<div className="explore-results trending-hashtags">
+  <h3>Trending Hashtags</h3>
+
+  {trendingLoading ? (
+    <p>Loading trending hashtags...</p>
+  ) : trendingHashtags.length === 0 ? (
+    <p>No trending hashtags yet.</p>
+  ) : (
+    <div className="trending-hashtag-list">
+      {trendingHashtags.map((item) => (
+        <Link
+          key={item.hashtag}
+          to={`/explore?type=posts&q=${encodeURIComponent(item.hashtag)}`}
+          className="trending-hashtag"
+        >
+          <strong>{item.hashtag}</strong>
+          <span>{item.post_count} posts</span>
+        </Link>
+      ))}
+    </div>
+  )}
+</div>
 
       {/* SUGGESTED PEOPLE */}
       {searchType === 'users' && !searched && (

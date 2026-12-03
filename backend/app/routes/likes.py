@@ -1,3 +1,4 @@
+
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
@@ -6,11 +7,12 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models.like import Like
 from app.models.post import Post
+from app.models.notification import Notification
 
 
 likes_bp = Blueprint("likes", __name__)
 
-# GET LIKES FOR A POST
+
 # GET LIKES FOR A POST
 @likes_bp.route("/posts/<int:post_id>/likes", methods=["GET"])
 @jwt_required(optional=True)
@@ -44,8 +46,9 @@ def get_likes(post_id):
         "like_count": like_count,
         "liked_by_user": liked_by_user
     }), 200
-    
-    # LIKE A POST
+
+
+# LIKE A POST
 @likes_bp.route("/posts/<int:post_id>/likes", methods=["POST"])
 @jwt_required()
 def like_post(post_id):
@@ -80,6 +83,19 @@ def like_post(post_id):
 
     try:
         db.session.add(new_like)
+
+        # Create notification for post owner
+        if post.user_id != user_id:
+            notification = Notification(
+                recipient_id=post.user_id,
+                actor_id=user_id,
+                notification_type="like",
+                entity_type="post",
+                entity_id=post_id
+            )
+
+            db.session.add(notification)
+
         db.session.commit()
 
         return jsonify({
@@ -94,8 +110,9 @@ def like_post(post_id):
             "status": "success",
             "message": "You already liked this post"
         }), 200
-        
-        # UNLIKE A POST
+
+
+# UNLIKE A POST
 @likes_bp.route("/posts/<int:post_id>/likes", methods=["DELETE"])
 @jwt_required()
 def unlike_post(post_id):

@@ -2,9 +2,12 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+import re
+
 from app import db
 from app.models.user import User
 from app.models.follow import Follow
+from app.models.post import Post
 
 
 explore_bp = Blueprint("explore", __name__)
@@ -147,4 +150,48 @@ def suggested_users():
         "per_page": per_page,
         "total": total,
         "has_more": page * per_page < total
+    }), 200
+    
+    # GET TRENDING HASHTAGS
+@explore_bp.route("/explore/trending-hashtags", methods=["GET"])
+def trending_hashtags():
+
+    limit = request.args.get("limit", 10, type=int)
+    limit = max(1, min(limit, 20))
+
+    # Fetch all posts
+    posts = Post.query.with_entities(Post.content).all()
+
+    hashtag_counts = {}
+
+    # Extract hashtags from every post
+    for post in posts:
+        hashtags = re.findall(
+            r"(?<!\w)#[a-zA-Z0-9_]+",
+            post.content
+        )
+
+        # Count each hashtag only once per post
+        unique_hashtags = set(tag.casefold() for tag in hashtags)
+
+        for hashtag in unique_hashtags:
+            hashtag_counts[hashtag] = (
+                hashtag_counts.get(hashtag, 0) + 1
+            )
+
+    # Sort hashtags by popularity
+    trending = sorted(
+        hashtag_counts.items(),
+        key=lambda item: (-item[1], item[0])
+    )[:limit]
+
+    return jsonify({
+        "status": "success",
+        "hashtags": [
+            {
+                "hashtag": hashtag,
+                "post_count": count
+            }
+            for hashtag, count in trending
+        ]
     }), 200
