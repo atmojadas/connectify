@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -6,86 +5,77 @@ import { useAuth } from '../context/AuthContext'
 const API_BASE = 'http://127.0.0.1:5000/api'
 
 function Navbar() {
-
     const { token, user, logout } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
 
     const [unreadCount, setUnreadCount] = useState(0)
+    const [unreadMessageCount, setUnreadMessageCount] = useState(0)
 
     function handleLogout() {
         logout()
         setUnreadCount(0)
+        setUnreadMessageCount(0)
         navigate('/login')
     }
 
-    // FETCH UNREAD NOTIFICATION COUNT
     useEffect(() => {
-
         let cancelled = false
 
-        async function fetchUnreadCount() {
-
+        async function fetchUnreadCounts() {
             if (!token) {
                 setUnreadCount(0)
+                setUnreadMessageCount(0)
                 return
             }
 
             try {
-
-                const response = await fetch(
-                    `${API_BASE}/notifications/unread-count`,
-                    {
+                const [notificationResponse, messageResponse] = await Promise.all([
+                    fetch(`${API_BASE}/notifications/unread-count`, {
                         headers: {
                             Authorization: `Bearer ${token}`
                         }
-                    }
-                )
+                    }),
+                    fetch(`${API_BASE}/messages/unread-count`, {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    })
+                ])
 
-                const data = await response.json()
+                const notificationData = await notificationResponse.json()
+                const messageData = await messageResponse.json()
 
-                if (!response.ok) {
-                    throw new Error(
-                        data.message || data.msg ||
-                        'Unable to fetch unread notifications'
-                    )
+                if (!notificationResponse.ok || !messageResponse.ok) {
+                    throw new Error('Unable to fetch unread counts')
                 }
 
                 if (!cancelled) {
-                    setUnreadCount(data.unread_count || 0)
+                    setUnreadCount(notificationData.unread_count || 0)
+                    setUnreadMessageCount(messageData.unread_count || 0)
                 }
-
             } catch (error) {
                 console.error(error.message)
             }
         }
 
-        fetchUnreadCount()
+        fetchUnreadCounts()
 
-        // Refresh count every 15 seconds
-        const intervalId = window.setInterval(
-            fetchUnreadCount,
-            15000
-        )
+        const intervalId = window.setInterval(fetchUnreadCounts, 15000)
 
         return () => {
             cancelled = true
             window.clearInterval(intervalId)
         }
-
     }, [token, location.pathname])
 
-
     return (
-
         <nav className="navbar">
-
             <Link to="/" className="logo">
                 Connectify<span>.</span>
             </Link>
 
             <div className="nav-links">
-
                 <NavLink to="/" end>
                     Home
                 </NavLink>
@@ -96,7 +86,6 @@ function Navbar() {
 
                 {token && (
                     <>
-
                         <NavLink
                             to="/notifications"
                             className="notification-nav-link"
@@ -105,32 +94,36 @@ function Navbar() {
 
                             {unreadCount > 0 && (
                                 <span className="notification-nav-badge">
-                                    {unreadCount > 99
-                                        ? '99+'
-                                        : unreadCount}
+                                    {unreadCount > 99 ? '99+' : unreadCount}
                                 </span>
                             )}
-
                         </NavLink>
 
-                        <NavLink to="/messages">
+                        <NavLink
+                            to="/messages"
+                            className="notification-nav-link"
+                        >
                             Messages
+
+                            {unreadMessageCount > 0 && (
+                                <span className="notification-nav-badge">
+                                    {unreadMessageCount > 99
+                                        ? '99+'
+                                        : unreadMessageCount}
+                                </span>
+                            )}
                         </NavLink>
 
                         <NavLink to="/profile">
                             Profile
                         </NavLink>
-
                     </>
                 )}
-
             </div>
 
             <div className="nav-buttons">
-
                 {token ? (
                     <>
-
                         <span className="nav-username">
                             Hi, {user?.username}
                         </span>
@@ -141,11 +134,9 @@ function Navbar() {
                         >
                             Logout
                         </button>
-
                     </>
                 ) : (
                     <>
-
                         <button
                             className="login-btn"
                             onClick={() => navigate('/login')}
@@ -159,12 +150,9 @@ function Navbar() {
                         >
                             Get Started
                         </button>
-
                     </>
                 )}
-
             </div>
-
         </nav>
     )
 }

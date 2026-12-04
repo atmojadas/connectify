@@ -11,15 +11,14 @@ import Profile from './pages/Profile'
 import Notifications from './pages/Notifications'
 import SavedPosts from './pages/SavedPosts'
 import Explore from './pages/Explore'
+import Messages from './pages/Messages'
 
 import './App.css'
 
 function App() {
-
     return (
         <AuthProvider>
             <BrowserRouter>
-
                 <Navbar />
 
                 <Routes>
@@ -31,8 +30,8 @@ function App() {
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/saved" element={<SavedPosts />} />
                     <Route path="/explore" element={<Explore />} />
+                    <Route path="/messages" element={<Messages />} />
                 </Routes>
-
             </BrowserRouter>
         </AuthProvider>
     )
